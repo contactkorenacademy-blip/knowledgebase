@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koren Academy Knowledge Base</title>
+  <style>
+    /*
+      Koren Academy Knowledge Base
+
+      This is a single standalone HTML file.
+      It uses only HTML, CSS, and vanilla JavaScript.
+      Answers are saved automatically in this browser using localStorage.
+
+      To edit section names or questions later:
+      1. Scroll to the JavaScript near the bottom.
+      2. Find the constant called knowledgeSections.
+      3. Edit the title or text fields.
+      4. Try to keep id values stable so existing saved answers remain connected.
+    */
+
+    :root {
+      --navy: #272b50;
+      --navy-soft: #353a66;
+      --gold: #b89a5e;
+      --gold-soft: #eee3cc;
+      --black: #111111;
+      --text: #17181c;
+      --muted: #6f7280;
+      --line: #e7e1d7;
+      --paper: #faf7f0;
+      --card: #ffffff;
+      --card-soft: #f7f3ea;
+      --danger: #8a2f2f;
+      --danger-soft: #f8eded;
+      --shadow: 0 24px 60px rgba(17, 17, 17, 0.08);
+      --shadow-soft: 0 10px 28px rgba(17, 17, 17, 0.06);
+      --radius-large: 28px;
+      --radius-medium: 18px;
+      --focus: 0 0 0 4px rgba(184, 154, 94, 0.26);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(184, 154, 94, 0.11), transparent 34rem),
+        linear-gradient(180deg, #fcfaf5 0%, var(--paper) 100%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .page-shell {
+      width: min(1480px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: center;
+      padding: 30px;
+      border: 1px solid rgba(184, 154, 94, 0.22);
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(18px);
+      border-radius: var(--radius-large);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: 34px;
+      top: 34px;
+      width: 120px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.55;
+    }
+
+    .brand-mark {
+      width: 96px;
+      height: 96px;
+      display: grid;
+      place-items: center;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #ffffff, #f7f1e6);
+      border: 1px solid rgba(184, 154, 94, 0.28);
+      box-shadow: var(--shadow-soft);
+      padding: 14px;
+    }
+
+    .logo-fallback {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: var(--navy);
+      color: var(--gold-soft);
+      font-weight: 900;
+      letter-spacing: -0.08em;
+      font-size: 1.9rem;
+    }
+
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.74rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 34px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(2rem, 4vw, 4.2rem);
+      line-height: 1.02;
+      letter-spacing: -0.055em;
+      font-weight: 780;
+    }
+
+    .subtitle {
+      margin: 14px 0 0;
+      max-width: 780px;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.6vw, 1.18rem);
+    }
+
+    .control-panel {
+      margin-top: 22px;
+      padding: 22px;
+      background: var(--card);
+      border: 1px solid rgba(39, 43, 80, 0.08);
+      border-radius: var(--radius-large);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .top-row {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .search-wrap label {
+      display: block;
+      color: var(--navy);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 52px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      background: #fffdf9;
+      color: var(--text);
+      outline: none;
+      transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--gold);
+      box-shadow: var(--focus);
+      background: #ffffff;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+      max-width: 700px;
+    }
+
+    .button {
+      min-height: 44px;
+      border: 1px solid rgba(39, 43, 80, 0.14);
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: #ffffff;
+      color: var(--navy);
+      font-weight: 750;
+      font-size: 0.92rem;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(17, 17, 17, 0.08);
+      border-color: rgba(184, 154, 94, 0.5);
+    }
+
+    .button:focus-visible {
+      outline: none;
+      box-shadow: var(--focus);
+    }
+
+    .button.primary {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .button.primary:hover {
+      background: var(--navy-soft);
+    }
+
+    .button.gold {
+      background: var(--gold);
+      color: #ffffff;
+      border-color: var(--gold);
+    }
+
+    .button.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(138, 47, 47, 0.18);
+    }
+
+    .button.danger:hover {
+      background: #f2dddd;
+      border-color: rgba(138, 47, 47, 0.32);
+    }
+
+    .helper-text {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .status-strip {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, auto) 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--card-soft);
+      border: 1px solid rgba(184, 154, 94, 0.22);
+      color: var(--navy);
+      font-size: 0.88rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .pill span {
+      color: var(--gold);
+      margin-right: 6px;
+    }
+
+    .saved-indicator {
+      justify-self: end;
+      color: var(--muted);
+      font-size: 0.9rem;
+      min-height: 22px;
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 22px;
+      margin-top: 22px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(39, 43, 80, 0.08);
+      border-radius: var(--radius-large);
+      box-shadow: var(--shadow-soft);
+      padding: 18px;
+      max-height: calc(100vh - 36px);
+      overflow: auto;
+    }
+
+    .sidebar-title {
+      color: var(--navy);
+      margin: 0 0 12px;
+      font-size: 0.83rem;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .section-select-wrap {
+      display: none;
+      margin-bottom: 16px;
+    }
+
+    .section-select-wrap label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--navy);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .section-select {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: #fffdf9;
+      color: var(--navy);
+      outline: none;
+      font-weight: 700;
+    }
+
+    .section-select:focus {
+      border-color: var(--gold);
+      box-shadow: var(--focus);
+    }
+
+    .nav-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      border-radius: 16px;
+      background: transparent;
+      padding: 12px;
+      color: var(--muted);
+      transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+
+    .nav-item:hover {
+      background: #fbf8f1;
+      border-color: rgba(184, 154, 94, 0.16);
+      color: var(--navy);
+      transform: translateX(2px);
+    }
+
+    .nav-item.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+      box-shadow: 0 12px 24px rgba(39, 43, 80, 0.18);
+    }
+
+    .nav-inner {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .nav-number {
+      color: var(--gold);
+      font-size: 0.82rem;
+      font-weight: 900;
+      min-width: 28px;
+    }
+
+    .nav-item.active .nav-number {
+      color: var(--gold-soft);
+    }
+
+    .nav-title {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .nav-progress {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      opacity: 0.74;
+    }
+
+    .content {
+      display: grid;
+      gap: 22px;
+    }
+
+    .section-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(39, 43, 80, 0.08);
+      border-radius: var(--radius-large);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .section-card.hidden-by-search {
+      display: none;
+    }
+
+    .section-header {
+      padding: 24px 26px 18px;
+      border-bottom: 1px solid rgba(231, 225, 215, 0.82);
+      background:
+        linear-gradient(90deg, rgba(39, 43, 80, 0.035), transparent),
+        #ffffff;
+    }
+
+    .section-kicker {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .section-number {
+      color: var(--gold);
+      font-size: 0.82rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .section-progress {
+      color: var(--navy);
+      background: var(--card-soft);
+      border: 1px solid rgba(184, 154, 94, 0.18);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .section-title {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(1.35rem, 2vw, 2rem);
+      line-height: 1.12;
+      letter-spacing: -0.028em;
+    }
+
+    .question-list {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .qa-block {
+      border: 1px solid rgba(231, 225, 215, 0.9);
+      background: #fffdf9;
+      border-radius: 20px;
+      padding: 16px;
+      transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .qa-block:focus-within {
+      border-color: rgba(184, 154, 94, 0.52);
+      box-shadow: 0 12px 26px rgba(184, 154, 94, 0.11);
+      background: #ffffff;
+    }
+
+    .qa-block.hidden-by-search {
+      display: none;
+    }
+
+    .question-label {
+      display: block;
+      color: var(--navy);
+      font-size: 0.98rem;
+      font-weight: 820;
+      margin-bottom: 10px;
+    }
+
+    .answer-field {
+      width: 100%;
+      min-height: 104px;
+      resize: none;
+      border: 1px solid rgba(39, 43, 80, 0.12);
+      border-radius: 16px;
+      padding: 14px;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+      line-height: 1.55;
+      transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .answer-field:focus {
+      border-color: var(--gold);
+      box-shadow: var(--focus);
+      background: #ffffff;
+    }
+
+    .answer-field::placeholder {
+      color: #9a9ca7;
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .empty-hint {
+      color: var(--gold);
+      font-weight: 760;
+    }
+
+    .filled-hint {
+      color: var(--navy);
+      font-weight: 760;
+    }
+
+    .empty-results {
+      display: none;
+      background: #ffffff;
+      border: 1px solid rgba(184, 154, 94, 0.22);
+      border-radius: var(--radius-large);
+      padding: 36px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .empty-results.visible {
+      display: block;
+    }
+
+    .empty-results h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 1.45rem;
+    }
+
+    .empty-results p {
+      margin: 10px auto 0;
+      max-width: 560px;
+      color: var(--muted);
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      background: var(--navy);
+      color: #ffffff;
+      border: 1px solid rgba(184, 154, 94, 0.45);
+      border-radius: 999px;
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      font-weight: 750;
+      transition: opacity 180ms ease, transform 180ms ease;
+      max-width: min(620px, calc(100% - 32px));
+      text-align: center;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1100px) {
+      .top-row {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        justify-content: flex-start;
+        max-width: none;
+      }
+
+      .app-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        max-height: none;
+      }
+
+      .section-select-wrap {
+        display: block;
+      }
+
+      .nav-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .page-shell {
+        width: min(100% - 24px, 1480px);
+        padding: 18px 0 36px;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 24px;
+      }
+
+      .brand-mark {
+        width: 82px;
+        height: 82px;
+      }
+
+      .hero::after {
+        display: none;
+      }
+
+      .control-panel,
+      .sidebar,
+      .section-card {
+        border-radius: 22px;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .button {
+        width: 100%;
+      }
+
+      .status-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .saved-indicator {
+        justify-self: start;
+      }
+
+      .nav-list {
+        grid-template-columns: 1fr;
+      }
+
+      .section-header {
+        padding: 22px 20px 16px;
+      }
+
+      .section-kicker {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .question-list {
+        padding: 14px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      .control-panel,
+      .sidebar,
+      .toast {
+        display: none;
+      }
+
+      .page-shell {
+        width: 100%;
+        padding: 0;
+      }
+
+      .hero,
+      .section-card,
+      .qa-block {
+        box-shadow: none;
+      }
+
+      .app-layout {
+        display: block;
+      }
+
+      .section-card {
+        break-inside: avoid;
+        margin-bottom: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="brand-mark" aria-label="Koren Academy logo">
+        <img
+          src="Graduation logo with book and cap.png"
+          alt="Koren Academy logo"
+          onerror="this.style.display='none'; this.insertAdjacentHTML('afterend', '<div class=&quot;logo-fallback&quot;>KA</div>');"
+        />
+      </div>
+
+      <div>
+        <p class="eyebrow">Private business reference</p>
+        <h1>Koren Academy Knowledge Base</h1>
+        <p class="subtitle">A living business reference for vision, pricing, tutors, operations, and growth.</p>
+      </div>
+    </header>
+
+    <section class="control-panel" aria-label="Knowledge base controls">
+      <div class="top-row">
+        <div class="search-wrap">
+          <label for="searchInput">Search questions and answers</label>
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="Search pricing, tutors, parent updates, launch plan..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div>
+          <div class="actions" aria-label="Export and import actions">
+            <button class="button primary" type="button" id="copyTextButton">Copy all as text</button>
+            <button class="button" type="button" id="downloadTextButton">Download as .txt</button>
+            <button class="button" type="button" id="downloadJsonButton">Download as .json</button>
+            <button class="button gold" type="button" id="importJsonButton">Import from .json</button>
+            <button class="button danger" type="button" id="clearButton">Clear all answers</button>
+          </div>
+
+          <p class="helper-text">Use this when you want to copy the current business context into an AI assistant.</p>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <div class="pill" id="overallProgress"><span>0</span> of 0 answered</div>
+        <div class="pill" id="sectionCount">0 sections</div>
+        <div class="pill" id="questionCount">0 questions</div>
+        <div class="saved-indicator" id="savedIndicator" aria-live="polite">Ready</div>
+      </div>
+
+      <input id="jsonFileInput" class="file-input" type="file" accept="application/json,.json" />
+    </section>
+
+    <main class="app-layout">
+      <aside class="sidebar" aria-label="Section navigation">
+        <div class="section-select-wrap">
+          <label for="sectionSelect">Jump to section</label>
+          <select id="sectionSelect" class="section-select"></select>
+        </div>
+
+        <p class="sidebar-title">Sections</p>
+        <nav class="nav-list" id="sectionNav" aria-label="Knowledge base sections"></nav>
+      </aside>
+
+      <section class="content" id="contentArea" aria-label="Editable business knowledge base"></section>
+
+      <section class="empty-results" id="emptyResults" aria-live="polite">
+        <h2>No matching questions found</h2>
+        <p>Try a broader search term, or clear the search field to return to the full knowledge base.</p>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const storageKey = "korenAcademyKB.answers.v1";
+    const lastSavedKey = "korenAcademyKB.lastSaved.v1";
+
+    const knowledgeSections = [
+      {
+            "id": "business-identity-and-vision",
+            "title": "Business Identity and Vision",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "What is Koren Academy in one sentence?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "What problem are we solving for students?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "What problem are we solving for parents?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "What makes us different from normal tutoring centres?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "What kind of student is Koren Academy best suited for?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "What kind of student may not be the right fit?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "What tone should the brand have?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "What should parents immediately trust about us?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "What should students immediately like about us?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "What is our long term vision for Koren Academy?"
+                  }
+            ]
+      },
+      {
+            "id": "courses-and-subjects",
+            "title": "Courses and Subjects",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "Which subjects do we currently offer?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "Which year levels do we currently teach?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "Which subject should launch first?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "Which subjects are planned for later?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "Do we offer Year 8 to Year 10 tutoring, or only senior HSC?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "Do we offer Mathematics Advanced?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "Do we offer Mathematics Extension 1?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "Do we offer Mathematics Extension 2?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "Do we offer Physics?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "Are classes split by school, ability, subject, or year group?"
+                  }
+            ]
+      },
+      {
+            "id": "pricing-and-payment",
+            "title": "Pricing and Payment",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "What is the current price per lesson?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "What is the current hourly rate?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "What is the term cost for 9 weeks?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "What is the term cost for 10 weeks?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "What is the foundation cohort price?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "When will prices increase?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "Will existing students keep the original price?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "Do we allow weekly, fortnightly, monthly, or term upfront payment?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "What payment method do we currently use?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "Do we offer refunds?"
+                  },
+                  {
+                        "id": "q11",
+                        "text": "What happens if a student misses a lesson?"
+                  },
+                  {
+                        "id": "q12",
+                        "text": "Do we offer sibling discounts?"
+                  },
+                  {
+                        "id": "q13",
+                        "text": "Do we offer referral discounts?"
+                  },
+                  {
+                        "id": "q14",
+                        "text": "What is the minimum number of students needed to run a class?"
+                  },
+                  {
+                        "id": "q15",
+                        "text": "What is the maximum class size?"
+                  }
+            ]
+      },
+      {
+            "id": "referral-programme",
+            "title": "Referral Programme",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "What does a student receive for referring one student?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "What does a student receive for referring two students?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "What does a student receive for referring three students?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "What does a student receive for referring four students?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "Is the referral reward cash or tutoring credit?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "When is the referral reward applied?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "Can referral credit be transferred?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "Do sibling referrals count?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "Is there a maximum referral reward per year?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "How do we explain the referral programme clearly to parents?"
+                  }
+            ]
+      },
+      {
+            "id": "tutors",
+            "title": "Tutors",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "Who are the current tutors?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "What are each tutor’s academic results?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "Which subjects does each tutor teach?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "Which school did each tutor attend?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "What is each tutor’s teaching style?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "What makes each tutor relatable to students?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "What makes each tutor trustworthy to parents?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "Does each tutor have a Working With Children Check?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "How are tutors trained?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "How are tutors paid?"
+                  },
+                  {
+                        "id": "q11",
+                        "text": "When do we hire more tutors?"
+                  },
+                  {
+                        "id": "q12",
+                        "text": "What qualities do future tutors need?"
+                  }
+            ]
+      },
+      {
+            "id": "students-and-enrolments",
+            "title": "Students and Enrolments",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "Who are our current students?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "Which schools do our students come from?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "What year levels are currently represented?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "How do new students join?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "Do students need to complete an entry quiz?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "How do we decide whether a student enters Foundations or Higher?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "What information do we collect from each student?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "What information do we collect from parents?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "What student data should we avoid collecting?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "How do we track attendance?"
+                  },
+                  {
+                        "id": "q11",
+                        "text": "How do we track quiz results?"
+                  },
+                  {
+                        "id": "q12",
+                        "text": "How do we track homework completion?"
+                  },
+                  {
+                        "id": "q13",
+                        "text": "How do we track parent communication?"
+                  }
+            ]
+      },
+      {
+            "id": "class-structure",
+            "title": "Class Structure",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "How long is each lesson?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "What happens in the first 15 minutes?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "How much time is spent reviewing the quiz?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "How much time is spent on theory and derivation?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "How much time is spent on exam style questions?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "Is there a break?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "What homework is assigned each week?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "What does each student receive after the lesson?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "Are lessons recorded?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "What happens if a student cannot attend?"
+                  },
+                  {
+                        "id": "q11",
+                        "text": "How do we keep classes structured but not boring?"
+                  },
+                  {
+                        "id": "q12",
+                        "text": "How do we make sure students understand, not just memorise?"
+                  }
+            ]
+      },
+      {
+            "id": "resources-and-booklets",
+            "title": "Resources and Booklets",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "What does a weekly booklet include?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "Are booklets printed, digital, or both?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "Who writes the booklets?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "Who checks the booklets?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "Do booklets include worked solutions?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "Do booklets include challenge questions?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "Do booklets include past HSC style questions?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "How far ahead should resources be prepared?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "Where are resources stored?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "How do we organise Maths resources?"
+                  },
+                  {
+                        "id": "q11",
+                        "text": "How do we organise Physics resources?"
+                  },
+                  {
+                        "id": "q12",
+                        "text": "How do we update booklets after each term?"
+                  }
+            ]
+      },
+      {
+            "id": "parent-communication",
+            "title": "Parent Communication",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "How often do parents receive updates?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "What should be included in a monthly parent update?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "Do we offer parent Zoom sessions?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "Do we offer one to one parent meetings?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "How long should parent meetings be?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "What boundaries do we set around parent communication?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "What do we say if a parent asks, “Why should we trust young tutors?”"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "How do we communicate student progress clearly?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "How do we communicate concerns about effort or attendance?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "What should the welcome email say?"
+                  },
+                  {
+                        "id": "q11",
+                        "text": "What should the missed lesson email say?"
+                  },
+                  {
+                        "id": "q12",
+                        "text": "What should the enrolment confirmation email say?"
+                  }
+            ]
+      },
+      {
+            "id": "location-and-delivery",
+            "title": "Location and Delivery",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "Where are classes currently held?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "What is the most likely future location?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "Are classes online, in person, or hybrid?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "Which suburbs are we targeting?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "What suburbs are easiest for students to travel from?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "What room hire options are available?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "What makes a location suitable?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "Do we need parking nearby?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "Do we need public transport access?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "What is the backup location if the first option does not work?"
+                  }
+            ]
+      },
+      {
+            "id": "safety-and-compliance",
+            "title": "Safety and Compliance",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "Do all tutors have a valid Working With Children Check?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "How do we verify WWCC details?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "Do we need public liability insurance?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "Do we need professional indemnity insurance?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "Do we have a child safety statement?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "Do we have photo and video consent forms?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "Do we have enrolment terms and conditions?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "Do we record attendance each lesson?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "What is our policy on one to one student messaging?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "What is our policy on lesson recordings?"
+                  },
+                  {
+                        "id": "q11",
+                        "text": "What happens if a child safety concern arises?"
+                  },
+                  {
+                        "id": "q12",
+                        "text": "Where are safety documents stored?"
+                  }
+            ]
+      },
+      {
+            "id": "marketing-and-social-media",
+            "title": "Marketing and Social Media",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "What is our main Instagram bio?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "What is our main call to action?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "What are our main marketing channels?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "What type of content do we post for students?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "What type of content do we post for parents?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "How often do we post?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "What funny reel ideas have been accepted?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "What concept explanation videos should we film?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "What parent trust posts should we create?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "What testimonials can we use?"
+                  },
+                  {
+                        "id": "q11",
+                        "text": "Which Facebook groups can we post in?"
+                  },
+                  {
+                        "id": "q12",
+                        "text": "What ad budget are we willing to test?"
+                  },
+                  {
+                        "id": "q13",
+                        "text": "Which suburbs should ads target?"
+                  },
+                  {
+                        "id": "q14",
+                        "text": "What phrases should we avoid in marketing?"
+                  },
+                  {
+                        "id": "q15",
+                        "text": "What phrases should we use often?"
+                  }
+            ]
+      },
+      {
+            "id": "website",
+            "title": "Website",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "What pages does the website need?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "What should the homepage headline say?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "What should the subheading say?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "What should the main button say?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "Should the button say “Join the waitlist”, “Book a free trial”, or “Join the foundation cohort”?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "What should the About page include?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "What should the Pricing page include?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "What should the Parent Information page include?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "What should the Tutor Profiles page include?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "What testimonials can go on the website?"
+                  },
+                  {
+                        "id": "q11",
+                        "text": "What safety information should be visible?"
+                  },
+                  {
+                        "id": "q12",
+                        "text": "What form should enquiries go to?"
+                  },
+                  {
+                        "id": "q13",
+                        "text": "What domain are we using?"
+                  }
+            ]
+      },
+      {
+            "id": "sales-and-enquiries",
+            "title": "Sales and Enquiries",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "What happens when a parent submits the enquiry form?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "What response should they receive immediately?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "What questions do we ask before offering a trial?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "Do we offer a free trial lesson?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "Is the free trial billed if the student joins?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "How do we follow up with parents who do not respond?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "What are the most common parent objections?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "What do we say when parents ask about price?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "What do we say when parents ask about class size?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "What do we say when parents ask why we are better than private tutoring?"
+                  },
+                  {
+                        "id": "q11",
+                        "text": "What do we say when parents ask why we are better than large tutoring centres?"
+                  }
+            ]
+      },
+      {
+            "id": "operations-and-admin",
+            "title": "Operations and Admin",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "Where is the master business dashboard?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "Where are tasks tracked?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "Where are student records stored?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "Where are parent records stored?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "Where are invoices stored?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "Where are receipts stored?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "Where are lesson resources stored?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "Who owns each weekly task?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "What needs to be done before Term 3 launch?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "What needs to be done before each lesson?"
+                  },
+                  {
+                        "id": "q11",
+                        "text": "What needs to be done after each lesson?"
+                  },
+                  {
+                        "id": "q12",
+                        "text": "What needs to be reviewed at the end of each term?"
+                  }
+            ]
+      },
+      {
+            "id": "finance-and-tax",
+            "title": "Finance and Tax",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "What business structure are we currently using?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "Do we have a separate business bank account?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "What expenses are we tracking?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "What software or spreadsheet are we using for expenses?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "What is the expected income per class?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "What is the expected cost per class?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "What is the profit per class with 3 students?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "What is the profit per class with 5 students?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "What is the profit per class with 6 students?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "When does a class become worth running?"
+                  },
+                  {
+                        "id": "q11",
+                        "text": "How much do we spend on ads?"
+                  },
+                  {
+                        "id": "q12",
+                        "text": "How much do we spend on printing?"
+                  },
+                  {
+                        "id": "q13",
+                        "text": "How much do we spend on room hire?"
+                  },
+                  {
+                        "id": "q14",
+                        "text": "How much do we spend on tutor pay?"
+                  },
+                  {
+                        "id": "q15",
+                        "text": "What should we ask an accountant?"
+                  }
+            ]
+      },
+      {
+            "id": "testimonials-and-proof",
+            "title": "Testimonials and Proof",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "Which current parents can we ask for testimonials?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "Which current students can we ask for testimonials?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "Do we have permission to use names?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "Do we have permission to use school names?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "Do we have permission to use photos?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "What student results can we mention?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "What progress stories can we share?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "What feedback should be kept private?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "Where are testimonials stored?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "Which testimonials are best for the website?"
+                  },
+                  {
+                        "id": "q11",
+                        "text": "Which testimonials are best for Instagram?"
+                  }
+            ]
+      },
+      {
+            "id": "launch-plan",
+            "title": "Launch Plan",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "What is the launch date?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "What is the first cohort called?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "Which class launches first?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "Which year group launches first?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "Which location launches first?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "How many students do we need before confirming the class?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "What needs to be ready before the first trial lesson?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "What needs to be ready before the first paid lesson?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "What are the Week 1 tasks?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "What are the Week 2 tasks?"
+                  },
+                  {
+                        "id": "q11",
+                        "text": "What are the Week 3 tasks?"
+                  },
+                  {
+                        "id": "q12",
+                        "text": "What are the Week 4 tasks?"
+                  }
+            ]
+      },
+      {
+            "id": "decision-log",
+            "title": "Decision Log",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "What decisions have already been made?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "What decisions are still pending?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "Who made each decision?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "Why was each decision made?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "When should the decision be reviewed?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "What decisions are urgent?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "What decisions can wait?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "What decisions depend on student numbers?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "What decisions depend on location?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "What decisions depend on tutor availability?"
+                  }
+            ]
+      },
+      {
+            "id": "future-growth",
+            "title": "Future Growth",
+            "questions": [
+                  {
+                        "id": "q01",
+                        "text": "When should we increase class sizes?"
+                  },
+                  {
+                        "id": "q02",
+                        "text": "When should we increase pricing?"
+                  },
+                  {
+                        "id": "q03",
+                        "text": "When should we hire more tutors?"
+                  },
+                  {
+                        "id": "q04",
+                        "text": "When should we add more subjects?"
+                  },
+                  {
+                        "id": "q05",
+                        "text": "When should we move from libraries to a fixed location?"
+                  },
+                  {
+                        "id": "q06",
+                        "text": "When should we upgrade from Google Sheets to Airtable or Notion databases?"
+                  },
+                  {
+                        "id": "q07",
+                        "text": "When should we add Stripe payments?"
+                  },
+                  {
+                        "id": "q08",
+                        "text": "When should we run paid ads more seriously?"
+                  },
+                  {
+                        "id": "q09",
+                        "text": "When should we create a proper website?"
+                  },
+                  {
+                        "id": "q10",
+                        "text": "What would Koren Academy look like in 12 months?"
+                  },
+                  {
+                        "id": "q11",
+                        "text": "What would Koren Academy look like in 3 years?"
+                  },
+                  {
+                        "id": "q12",
+                        "text": "What should never change as the business grows?"
+                  }
+            ]
+      }
+];
+
+    let answers = loadAnswers();
+    let saveTimer = null;
+    let toastTimer = null;
+
+    const elements = {
+      sectionNav: document.getElementById("sectionNav"),
+      contentArea: document.getElementById("contentArea"),
+      sectionSelect: document.getElementById("sectionSelect"),
+      searchInput: document.getElementById("searchInput"),
+      overallProgress: document.getElementById("overallProgress"),
+      sectionCount: document.getElementById("sectionCount"),
+      questionCount: document.getElementById("questionCount"),
+      savedIndicator: document.getElementById("savedIndicator"),
+      copyTextButton: document.getElementById("copyTextButton"),
+      downloadTextButton: document.getElementById("downloadTextButton"),
+      downloadJsonButton: document.getElementById("downloadJsonButton"),
+      importJsonButton: document.getElementById("importJsonButton"),
+      jsonFileInput: document.getElementById("jsonFileInput"),
+      clearButton: document.getElementById("clearButton"),
+      toast: document.getElementById("toast"),
+      emptyResults: document.getElementById("emptyResults")
+    };
+
+    function answerKey(sectionId, questionId) {
+      return `${sectionId}.${questionId}`;
+    }
+
+    function loadAnswers() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        return saved ? JSON.parse(saved) : {};
+      } catch (error) {
+        console.warn("Could not load saved answers.", error);
+        return {};
+      }
+    }
+
+    function persistAnswers() {
+      localStorage.setItem(storageKey, JSON.stringify(answers));
+      const timestamp = new Date().toISOString();
+      localStorage.setItem(lastSavedKey, timestamp);
+      updateSavedIndicator(timestamp);
+    }
+
+    function updateSavedIndicator(timestamp) {
+      if (!timestamp) {
+        const existing = localStorage.getItem(lastSavedKey);
+        if (!existing) {
+          elements.savedIndicator.textContent = "Ready";
+          return;
+        }
+        timestamp = existing;
+      }
+
+      const date = new Date(timestamp);
+      elements.savedIndicator.textContent = `Last saved ${date.toLocaleString([], {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      })}`;
+    }
+
+    function scheduleSave() {
+      elements.savedIndicator.textContent = "Saving...";
+      window.clearTimeout(saveTimer);
+
+      saveTimer = window.setTimeout(() => {
+        persistAnswers();
+        showToast("Saved");
+      }, 260);
+    }
+
+    function getTotalQuestionCount() {
+      return knowledgeSections.reduce((total, section) => total + section.questions.length, 0);
+    }
+
+    function getFilledCountForSection(section) {
+      return section.questions.filter(question => {
+        const value = answers[answerKey(section.id, question.id)];
+        return value && value.trim().length > 0;
+      }).length;
+    }
+
+    function getOverallFilledCount() {
+      return knowledgeSections.reduce((total, section) => total + getFilledCountForSection(section), 0);
+    }
+
+    function updateProgress() {
+      const totalQuestions = getTotalQuestionCount();
+      const filledQuestions = getOverallFilledCount();
+
+      elements.overallProgress.innerHTML = `<span>${filledQuestions}</span> of ${totalQuestions} answered`;
+      elements.sectionCount.textContent = `${knowledgeSections.length} sections`;
+      elements.questionCount.textContent = `${totalQuestions} questions`;
+
+      knowledgeSections.forEach(section => {
+        const filled = getFilledCountForSection(section);
+        const total = section.questions.length;
+
+        const navProgress = document.querySelector(`[data-nav-progress="${section.id}"]`);
+        if (navProgress) navProgress.textContent = `${filled} of ${total} answered`;
+
+        const sectionProgress = document.querySelector(`[data-section-progress="${section.id}"]`);
+        if (sectionProgress) sectionProgress.textContent = `${filled} of ${total} answered`;
+      });
+    }
+
+    function renderNavigation() {
+      elements.sectionNav.innerHTML = "";
+      elements.sectionSelect.innerHTML = "";
+
+      knowledgeSections.forEach((section, index) => {
+        const navButton = document.createElement("button");
+        navButton.className = "nav-item";
+        navButton.type = "button";
+        navButton.dataset.target = section.id;
+        navButton.innerHTML = `
+          <span class="nav-inner">
+            <span class="nav-number">${String(index + 1).padStart(2, "0")}</span>
+            <span>
+              <span class="nav-title">${escapeHtml(section.title)}</span>
+              <span class="nav-progress" data-nav-progress="${section.id}">0 of ${section.questions.length} answered</span>
+            </span>
+          </span>
+        `;
+
+        navButton.addEventListener("click", () => {
+          const target = document.getElementById(section.id);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        elements.sectionNav.appendChild(navButton);
+
+        const option = document.createElement("option");
+        option.value = section.id;
+        option.textContent = section.title;
+        elements.sectionSelect.appendChild(option);
+      });
+
+      elements.sectionSelect.addEventListener("change", () => {
+        const target = document.getElementById(elements.sectionSelect.value);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    function renderContent() {
+      elements.contentArea.innerHTML = "";
+
+      knowledgeSections.forEach((section, sectionIndex) => {
+        const sectionCard = document.createElement("article");
+        sectionCard.className = "section-card";
+        sectionCard.id = section.id;
+        sectionCard.dataset.sectionId = section.id;
+        sectionCard.dataset.sectionTitle = section.title.toLowerCase();
+
+        const header = document.createElement("header");
+        header.className = "section-header";
+        header.innerHTML = `
+          <div class="section-kicker">
+            <span class="section-number">Section ${String(sectionIndex + 1).padStart(2, "0")}</span>
+            <span class="section-progress" data-section-progress="${section.id}">0 of ${section.questions.length} answered</span>
+          </div>
+          <h2 class="section-title">${escapeHtml(section.title)}</h2>
+        `;
+
+        const questionList = document.createElement("div");
+        questionList.className = "question-list";
+
+        section.questions.forEach((question, questionIndex) => {
+          const key = answerKey(section.id, question.id);
+          const value = answers[key] || "";
+
+          const block = document.createElement("div");
+          block.className = "qa-block";
+          block.dataset.questionText = question.text.toLowerCase();
+          block.dataset.answerKey = key;
+
+          const labelId = `${key}-label`;
+          const fieldId = `${key}-field`;
+
+          block.innerHTML = `
+            <label id="${labelId}" class="question-label" for="${fieldId}">
+              ${String(questionIndex + 1).padStart(2, "0")}. ${escapeHtml(question.text)}
+            </label>
+            <textarea
+              id="${fieldId}"
+              class="answer-field"
+              aria-labelledby="${labelId}"
+              placeholder="Unanswered. Add the current answer here."
+              data-section-id="${section.id}"
+              data-question-id="${question.id}"
+            ></textarea>
+            <div class="question-meta">
+              <span class="${value.trim() ? "filled-hint" : "empty-hint"}" data-answer-state="${key}">
+                ${value.trim() ? "Answered" : "Unanswered"}
+              </span>
+              <span>Autosaves locally</span>
+            </div>
+          `;
+
+          const textarea = block.querySelector("textarea");
+          textarea.value = value;
+          autoResize(textarea);
+
+          textarea.addEventListener("input", event => {
+            const field = event.target;
+            const fieldKey = answerKey(field.dataset.sectionId, field.dataset.questionId);
+            answers[fieldKey] = field.value;
+
+            autoResize(field);
+            updateAnswerState(fieldKey);
+            updateProgress();
+            scheduleSave();
+            applySearch();
+          });
+
+          questionList.appendChild(block);
+        });
+
+        sectionCard.appendChild(header);
+        sectionCard.appendChild(questionList);
+        elements.contentArea.appendChild(sectionCard);
+      });
+    }
+
+    function updateAnswerState(key) {
+      const state = document.querySelector(`[data-answer-state="${CSS.escape(key)}"]`);
+      const value = answers[key] || "";
+
+      if (!state) return;
+
+      if (value.trim()) {
+        state.textContent = "Answered";
+        state.className = "filled-hint";
+      } else {
+        state.textContent = "Unanswered";
+        state.className = "empty-hint";
+      }
+    }
+
+    function autoResize(textarea) {
+      textarea.style.height = "auto";
+      textarea.style.height = `${Math.max(textarea.scrollHeight, 104)}px`;
+    }
+
+    function exportPlainText() {
+      const lines = ["KOREN ACADEMY BUSINESS KNOWLEDGE BASE", ""];
+
+      knowledgeSections.forEach(section => {
+        lines.push(`SECTION: ${section.title}`, "");
+
+        section.questions.forEach(question => {
+          const key = answerKey(section.id, question.id);
+          const answer = answers[key] || "";
+          lines.push(`Q: ${question.text}`);
+          lines.push(`A: ${answer}`);
+          lines.push("");
+        });
+      });
+
+      return lines.join("\n").trimEnd() + "\n";
+    }
+
+    function exportJsonData() {
+      return {
+        app: "Koren Academy Knowledge Base",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        sections: knowledgeSections.map(section => ({
+          id: section.id,
+          title: section.title,
+          questions: section.questions.map(question => ({
+            id: question.id,
+            text: question.text,
+            answer: answers[answerKey(section.id, question.id)] || ""
+          }))
+        })),
+        answers
+      };
+    }
+
+    async function copyAllAsText() {
+      const text = exportPlainText();
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Copied all knowledge base text");
+      } catch (error) {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const temporaryField = document.createElement("textarea");
+      temporaryField.value = text;
+      temporaryField.setAttribute("readonly", "");
+      temporaryField.style.position = "fixed";
+      temporaryField.style.opacity = "0";
+      document.body.appendChild(temporaryField);
+      temporaryField.select();
+
+      try {
+        document.execCommand("copy");
+        showToast("Copied all knowledge base text");
+      } catch (error) {
+        showToast("Copy failed. Try downloading the text file.");
+      }
+
+      document.body.removeChild(temporaryField);
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function dateStamp() {
+      const date = new Date();
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function downloadText() {
+      downloadFile(
+        `koren-academy-knowledge-base-${dateStamp()}.txt`,
+        exportPlainText(),
+        "text/plain;charset=utf-8"
+      );
+      showToast("Text export downloaded");
+    }
+
+    function downloadJson() {
+      downloadFile(
+        `koren-academy-knowledge-base-${dateStamp()}.json`,
+        JSON.stringify(exportJsonData(), null, 2),
+        "application/json;charset=utf-8"
+      );
+      showToast("JSON backup downloaded");
+    }
+
+    function importJsonFile(file) {
+      if (!file) return;
+
+      const reader = new FileReader();
+
+      reader.onload = event => {
+        try {
+          const imported = JSON.parse(event.target.result);
+          const importedAnswers = normaliseImportedAnswers(imported);
+
+          if (!importedAnswers) {
+            showToast("Import failed. The JSON file does not match this app.");
+            return;
+          }
+
+          const confirmed = window.confirm("Importing this JSON will replace the current saved answers. Continue?");
+          if (!confirmed) return;
+
+          answers = importedAnswers;
+          persistAnswers();
+          renderContent();
+          updateProgress();
+          applySearch();
+          showToast("JSON answers imported");
+        } catch (error) {
+          console.error(error);
+          showToast("Import failed. Please choose a valid JSON file.");
+        } finally {
+          elements.jsonFileInput.value = "";
+        }
+      };
+
+      reader.readAsText(file);
+    }
+
+    function normaliseImportedAnswers(imported) {
+      if (imported && imported.answers && typeof imported.answers === "object") {
+        return imported.answers;
+      }
+
+      if (imported && Array.isArray(imported.sections)) {
+        const rebuilt = {};
+
+        imported.sections.forEach(section => {
+          if (!section || !section.id || !Array.isArray(section.questions)) return;
+
+          section.questions.forEach(question => {
+            if (!question || !question.id) return;
+            rebuilt[answerKey(section.id, question.id)] = typeof question.answer === "string" ? question.answer : "";
+          });
+        });
+
+        return rebuilt;
+      }
+
+      return null;
+    }
+
+    function clearAllAnswers() {
+      const confirmed = window.confirm("Clear all answers? This cannot be undone unless you have a JSON backup.");
+
+      if (!confirmed) return;
+
+      answers = {};
+      localStorage.removeItem(storageKey);
+      localStorage.removeItem(lastSavedKey);
+
+      renderContent();
+      updateProgress();
+      applySearch();
+      updateSavedIndicator(null);
+      showToast("All answers cleared");
+    }
+
+    function applySearch() {
+      const term = elements.searchInput.value.trim().toLowerCase();
+      let visibleSections = 0;
+      let firstVisibleSectionId = null;
+
+      knowledgeSections.forEach(section => {
+        const sectionCard = document.querySelector(`[data-section-id="${section.id}"]`);
+        if (!sectionCard) return;
+
+        let sectionHasMatch = false;
+
+        const questionBlocks = sectionCard.querySelectorAll(".qa-block");
+        questionBlocks.forEach(block => {
+          const key = block.dataset.answerKey;
+          const questionText = block.dataset.questionText || "";
+          const answerText = (answers[key] || "").toLowerCase();
+          const sectionTitle = section.title.toLowerCase();
+
+          const matches = !term || questionText.includes(term) || answerText.includes(term) || sectionTitle.includes(term);
+
+          block.classList.toggle("hidden-by-search", !matches);
+
+          if (matches) sectionHasMatch = true;
+        });
+
+        sectionCard.classList.toggle("hidden-by-search", !sectionHasMatch);
+
+        if (sectionHasMatch) {
+          visibleSections += 1;
+          if (!firstVisibleSectionId) firstVisibleSectionId = section.id;
+        }
+      });
+
+      elements.emptyResults.classList.toggle("visible", visibleSections === 0);
+      updateActiveNavigation(firstVisibleSectionId);
+    }
+
+    function updateActiveNavigation(forcedSectionId) {
+      const sectionCards = [...document.querySelectorAll(".section-card:not(.hidden-by-search)")];
+      const navItems = [...document.querySelectorAll(".nav-item")];
+
+      let activeId = forcedSectionId || (sectionCards[0] ? sectionCards[0].id : null);
+
+      if (!forcedSectionId && sectionCards.length) {
+        const marker = window.innerHeight * 0.28;
+
+        for (const card of sectionCards) {
+          const rect = card.getBoundingClientRect();
+          if (rect.top <= marker && rect.bottom >= marker) {
+            activeId = card.id;
+            break;
+          }
+        }
+      }
+
+      navItems.forEach(item => {
+        item.classList.toggle("active", item.dataset.target === activeId);
+      });
+
+      if (activeId && elements.sectionSelect.value !== activeId) {
+        elements.sectionSelect.value = activeId;
+      }
+    }
+
+    function showToast(message) {
+      window.clearTimeout(toastTimer);
+      elements.toast.textContent = message;
+      elements.toast.classList.add("visible");
+
+      toastTimer = window.setTimeout(() => {
+        elements.toast.classList.remove("visible");
+      }, 1800);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function bindEvents() {
+      elements.copyTextButton.addEventListener("click", copyAllAsText);
+      elements.downloadTextButton.addEventListener("click", downloadText);
+      elements.downloadJsonButton.addEventListener("click", downloadJson);
+      elements.importJsonButton.addEventListener("click", () => elements.jsonFileInput.click());
+      elements.jsonFileInput.addEventListener("change", event => importJsonFile(event.target.files[0]));
+      elements.clearButton.addEventListener("click", clearAllAnswers);
+      elements.searchInput.addEventListener("input", applySearch);
+
+      window.addEventListener("scroll", () => {
+        if (!elements.searchInput.value.trim()) updateActiveNavigation();
+      }, { passive: true });
+
+      window.addEventListener("resize", () => {
+        document.querySelectorAll(".answer-field").forEach(autoResize);
+      });
+    }
+
+    function init() {
+      renderNavigation();
+      renderContent();
+      bindEvents();
+      updateProgress();
+      updateSavedIndicator(null);
+      updateActiveNavigation();
+    }
+
+    init();
+  </script>
+</body>
+</html>
